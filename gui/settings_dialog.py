@@ -383,6 +383,18 @@ class SettingsDialog(QDialog):
         pid_row.addWidget(self._pid_prefix_edit)
         layout.addLayout(pid_row)
 
+        # Default browse directory
+        browse_row = QHBoxLayout()
+        browse_row.addWidget(QLabel(tr("Default browse directory:")))
+        self._browse_dir_edit = QLineEdit(self._config.default_browse_dir)
+        self._browse_dir_edit.setPlaceholderText(tr("e.g. C:\\Users\\you\\EchoData"))
+        browse_row.addWidget(self._browse_dir_edit)
+        browse_dir_btn = QPushButton(tr("Browse…"))
+        browse_dir_btn.setFixedWidth(80)
+        browse_dir_btn.clicked.connect(self._pick_browse_dir)
+        browse_row.addWidget(browse_dir_btn)
+        layout.addLayout(browse_row)
+
         # Auto-detect view
         self._auto_detect_chk = QCheckBox(tr("Auto-detect apical 4-chamber (A4C) view on import"))
         self._auto_detect_chk.setChecked(self._config.auto_detect_view)
@@ -423,10 +435,18 @@ class SettingsDialog(QDialog):
 
         self._tabs.addTab(tab, tr("Import Defaults"))
 
+    def _pick_browse_dir(self) -> None:
+        """Open a folder picker and put the chosen path into the browse-dir field."""
+        current = self._browse_dir_edit.text().strip() or str(Path.home())
+        chosen = QFileDialog.getExistingDirectory(self, tr("Select Default Browse Directory"), current)
+        if chosen:
+            self._browse_dir_edit.setText(chosen)
+
     def _save_import_defaults(self) -> None:
         self._config.default_physician = self._physician_edit.text().strip()
         self._config.patient_id_prefix = self._pid_prefix_edit.text().strip()
         self._config.auto_detect_view = self._auto_detect_chk.isChecked()
+        self._config.default_browse_dir = self._browse_dir_edit.text().strip()
         save_config(self._config)
         self.settings_saved.emit(self._config)
         QMessageBox.information(self, tr("Saved"), tr("Import defaults saved."))

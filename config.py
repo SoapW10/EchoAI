@@ -49,6 +49,7 @@ class AppConfig:
     default_physician: str = ""
     auto_detect_view: bool = True
     patient_id_prefix: str = ""
+    default_browse_dir: str = ""   # starting directory for the Browse file dialog
 
     # Review defaults
     show_seg_overlay_on_open: bool = True
@@ -94,6 +95,7 @@ class AppConfig:
             default_physician=data.get("default_physician", ""),
             auto_detect_view=bool(data.get("auto_detect_view", True)),
             patient_id_prefix=data.get("patient_id_prefix", ""),
+            default_browse_dir=data.get("default_browse_dir", ""),
             show_seg_overlay_on_open=bool(data.get("show_seg_overlay_on_open", True)),
             show_beat_chart_on_open=bool(data.get("show_beat_chart_on_open", True)),
             default_zoom=float(data.get("default_zoom", 1.0)),
@@ -125,6 +127,7 @@ def save(config: AppConfig) -> None:
         "default_physician": config.default_physician,
         "auto_detect_view": config.auto_detect_view,
         "patient_id_prefix": config.patient_id_prefix,
+        "default_browse_dir": config.default_browse_dir,
         "show_seg_overlay_on_open": config.show_seg_overlay_on_open,
         "show_beat_chart_on_open": config.show_beat_chart_on_open,
         "default_zoom": config.default_zoom,

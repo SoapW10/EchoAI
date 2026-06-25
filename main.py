@@ -79,7 +79,7 @@ def main():
     app.setStyleSheet(get_stylesheet(cfg.theme))
 
     # Create and show the main window
-    window = MainWindow()
+    window = MainWindow(cfg=cfg)
     window.show()
 
     logger.info(

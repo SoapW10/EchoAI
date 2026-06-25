@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (
 
 from services import video_service, case_service
 from i18n import tr
+from config import AppConfig, save as save_config
 
 # ---------------------------------------------------------------------------
 # File filter used in the Browse dialog
@@ -71,8 +72,13 @@ class ImportPanel(QWidget):
         self._selected_path: str = ""
         self._selected_type: str = ""
         self._saved_case_id: Optional[str] = None   # KEY: tracks last save
+        self._config: Optional[AppConfig] = None
 
         self._build_ui()
+
+    def set_config(self, config: AppConfig) -> None:
+        """Provide the app config so Browse can use and persist the last directory."""
+        self._config = config
 
     def _build_ui(self) -> None:
         """Assemble the full widget layout."""
@@ -245,16 +251,27 @@ class ImportPanel(QWidget):
 
     def _browse(self) -> None:
         """Open a file-picker dialog and update the UI with file metadata."""
+        # Start in the configured default directory, falling back to last-used
+        # directory (stored in config), then OS default if neither is set.
+        start_dir = ""
+        if self._config:
+            start_dir = self._config.default_browse_dir or ""
+
         path, _ = QFileDialog.getOpenFileName(
             self,
             tr("Select Medical or Video File"),
-            "",
+            start_dir,
             _FILE_FILTER,
         )
 
         # If the user cancelled, do nothing — no demo fallback.
         if not path:
             return
+
+        # Remember this directory for the next Browse (item 2: persist last-used dir).
+        if self._config:
+            self._config.default_browse_dir = str(Path(path).parent)
+            save_config(self._config)
 
         # Attempt to read lightweight metadata (no full frame load).
         try:

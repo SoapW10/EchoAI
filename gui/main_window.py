@@ -28,6 +28,7 @@ from gui.import_panel import ImportPanel
 from gui.review_panel import ReviewPanel
 from gui.export_panel import ExportPanel
 from i18n import tr
+from config import AppConfig
 
 # ── Page index constants ───────────────────────────────────────────────────────
 _PAGE_HOME = 0
@@ -47,7 +48,7 @@ class MainWindow(QMainWindow):
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, cfg: AppConfig | None = None) -> None:
         super().__init__(parent)
 
         self.setWindowTitle(tr("EchoAI Review Workstation"))
@@ -57,6 +58,8 @@ class MainWindow(QMainWindow):
         # ── Pages ─────────────────────────────────────────────────────
         self._home = HomeScreen()
         self._import = ImportPanel()
+        if cfg is not None:
+            self._import.set_config(cfg)
         self._review = ReviewPanel()
         self._export = ExportPanel()
 
@@ -293,6 +296,9 @@ class MainWindow(QMainWindow):
         # Refresh the export panel's output path field
         if hasattr(self._export, "refresh_from_config"):
             self._export.refresh_from_config(cfg)
+
+        # Propagate updated config to import panel (browse dir may have changed)
+        self._import.set_config(cfg)
 
     def _show_help(self) -> None:
         """Show a brief help dialog with usage instructions."""

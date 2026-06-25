@@ -66,6 +66,8 @@ hidden_imports = [
     'PyQt6.QtGui',
     'PyQt6.QtWidgets',
     'PyQt6.QtMultimedia',
+    'PyQt6.QtSvg',
+    'PyQt6.QtSvgWidgets',
     'PyQt6.sip',
     # pydicom
     'pydicom.encoders',

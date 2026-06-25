@@ -209,22 +209,26 @@ class CaseViewerPanel(QWidget):
         view_toolbar = QHBoxLayout()
         view_toolbar.setSpacing(4)
 
-        zoom_in_btn = QPushButton("🔍+")
-        zoom_in_btn.setFixedWidth(48)
+        from gui.icons import zoom_in_icon, zoom_out_icon, zoom_reset_icon
+        zoom_in_btn = QPushButton()
+        zoom_in_btn.setIcon(zoom_in_icon(20))
+        zoom_in_btn.setFixedWidth(36)
         zoom_in_btn.setFixedHeight(30)
         zoom_in_btn.setToolTip(tr("Zoom in (scroll wheel up also works)"))
         view_toolbar.addWidget(zoom_in_btn)
         self._zoom_in_btn = zoom_in_btn
 
-        zoom_out_btn = QPushButton("🔍−")
-        zoom_out_btn.setFixedWidth(48)
+        zoom_out_btn = QPushButton()
+        zoom_out_btn.setIcon(zoom_out_icon(20))
+        zoom_out_btn.setFixedWidth(36)
         zoom_out_btn.setFixedHeight(30)
         zoom_out_btn.setToolTip(tr("Zoom out (scroll wheel down also works)"))
         view_toolbar.addWidget(zoom_out_btn)
         self._zoom_out_btn = zoom_out_btn
 
-        reset_btn = QPushButton("⊙ 1:1")
-        reset_btn.setFixedWidth(54)
+        reset_btn = QPushButton()
+        reset_btn.setIcon(zoom_reset_icon(20))
+        reset_btn.setFixedWidth(36)
         reset_btn.setFixedHeight(30)
         reset_btn.setToolTip(tr("Reset zoom and pan to fit view"))
         view_toolbar.addWidget(reset_btn)
@@ -247,8 +251,10 @@ class CaseViewerPanel(QWidget):
         self._seg_edit_btn.setFixedWidth(90)
         view_toolbar.addWidget(self._seg_edit_btn)
 
-        screenshot_btn = QPushButton("📷")
-        screenshot_btn.setFixedWidth(44)
+        from gui.icons import screenshot_icon
+        screenshot_btn = QPushButton()
+        screenshot_btn.setIcon(screenshot_icon(20))
+        screenshot_btn.setFixedWidth(36)
         screenshot_btn.setFixedHeight(30)
         screenshot_btn.setToolTip(tr("Save screenshot of the current video frame"))
         view_toolbar.addWidget(screenshot_btn)
