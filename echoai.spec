@@ -92,16 +92,14 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Exclude CUDA libraries (this build is CPU-only)
-        'torch.cuda',
-        # Unused GUI frameworks
+        # NOTE: do NOT exclude torch.cuda — torch imports it internally at
+        # startup even on CPU-only builds (is_available() just returns False).
+        # Excluding it breaks the import chain inside the frozen exe.
+        # Unused GUI frameworks only:
         'tkinter',
         'wx',
         'gi',
-        # pytest is safe to exclude (not imported by any runtime code)
         'pytest',
-        # NOTE: do NOT exclude 'unittest' — scipy._lib.array_api_compat
-        # accesses numpy.testing at import time, which requires unittest.
     ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
