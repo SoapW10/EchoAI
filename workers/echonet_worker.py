@@ -1,9 +1,12 @@
+import logging
 import time
 
 import numpy as np
 from PyQt6.QtCore import QThread, pyqtSignal
 
 from services import echonet_service, case_service
+
+logger = logging.getLogger(__name__)
 
 
 class EchoNetWorker(QThread):
@@ -47,12 +50,15 @@ class EchoNetWorker(QThread):
 
     def run(self) -> None:
         """Execute the analysis pipeline on the worker thread."""
+        mode = "stub" if self.is_stub() else "real"
+        logger.info(f"EchoNet analysis started (mode={mode}, frames={len(self.frames)}, fps={self.fps})")
         try:
             if self.is_stub():
                 self._run_stub()
             else:
                 self._run_real()
         except Exception as exc:
+            logger.error(f"EchoNet analysis failed: {exc}", exc_info=True)
             self.error.emit(str(exc))
 
     # ------------------------------------------------------------------
@@ -72,6 +78,15 @@ class EchoNetWorker(QThread):
         case_service.save_analysis(self.case_id, result_dict)
 
         self.progress.emit(100)
+        logger.info(
+            f"EchoNet real analysis complete — "
+            f"lvef={result_dict.get('lvef_mean')}% "
+            f"edv={result_dict.get('edv_mean')}mL "
+            f"esv={result_dict.get('esv_mean')}mL "
+            f"beats={len(result_dict.get('per_beat', []))} "
+            f"model={result_dict.get('model_version')} "
+            f"confidence={result_dict.get('confidence')}"
+        )
         self.result.emit(result_dict)
 
     def _run_stub(self) -> None:
