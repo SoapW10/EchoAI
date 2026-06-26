@@ -7,10 +7,15 @@ Uses only Python standard library: dataclasses, pathlib, json.
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-__all__ = ["AppConfig", "load", "save", "is_stub"]
+__all__ = ["AppConfig", "load", "save", "is_stub", "resolve_weights"]
+
+# Names of the bundled weight files inside the weights/ folder
+_SEG_FILENAME = "deeplabv3_resnet50_random.pt"
+_EF_FILENAME  = "r2plus1d_18_32_2_pretrained.pt"
 
 CONFIG_PATH: Path = Path.home() / ".echoai" / "config.json"
 
@@ -135,6 +140,43 @@ def save(config: AppConfig) -> None:
 
     with CONFIG_PATH.open("w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
+
+
+def resolve_weights(config: AppConfig) -> tuple[str, str]:
+    """Return (weights_seg, weights_ef) paths to use for analysis.
+
+    Priority order:
+      1. Paths explicitly set in config (user-provided via Settings)
+      2. Bundled weights shipped inside the app (weights/ folder)
+      3. Empty strings — caller should check and show a warning
+
+    Works in both dev (weights/ next to config.py) and frozen exe
+    (_internal/weights/ resolved via sys._MEIPASS).
+    """
+    def _valid(p: str) -> bool:
+        return bool(p) and Path(p).is_file()
+
+    seg = config.weights_seg
+    ef  = config.weights_ef
+
+    if _valid(seg) and _valid(ef):
+        return seg, ef
+
+    # Locate the bundled weights/ folder
+    if getattr(sys, "frozen", False):
+        # Frozen exe: PyInstaller puts datas into _MEIPASS/_internal/weights/
+        base = Path(sys._MEIPASS) / "weights"
+    else:
+        # Dev: weights/ lives next to this file
+        base = Path(__file__).parent / "weights"
+
+    bundled_seg = base / _SEG_FILENAME
+    bundled_ef  = base / _EF_FILENAME
+
+    seg = str(bundled_seg) if bundled_seg.is_file() else ""
+    ef  = str(bundled_ef)  if bundled_ef.is_file()  else ""
+
+    return seg, ef
 
 
 def is_stub(config: AppConfig) -> bool:

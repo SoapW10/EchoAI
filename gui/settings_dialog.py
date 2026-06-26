@@ -77,6 +77,23 @@ class SettingsDialog(QDialog):
         root_layout.addLayout(btn_row)
 
     # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def set_tab(self, name: str) -> None:
+        """Switch to the named tab. name: 'general','import','review','export','echonet'."""
+        mapping = {
+            "general": 0,
+            "import":  1,
+            "review":  2,
+            "export":  3,
+            "echonet": 4,
+        }
+        idx = mapping.get(name.lower(), -1)
+        if idx >= 0:
+            self._tabs.setCurrentIndex(idx)
+
+    # ------------------------------------------------------------------
     # Tab 1 — General
     # ------------------------------------------------------------------
 

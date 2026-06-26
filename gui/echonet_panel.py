@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from config import AppConfig
+from config import AppConfig, resolve_weights
 from workers.echonet_worker import EchoNetWorker
 from i18n import tr
 
@@ -278,6 +278,13 @@ class EchoNetPanel(QWidget):
         # the user has changed them after the panel was first constructed.
         self._config = AppConfig.load()
 
+        # Resolve weights: user-configured paths first, then bundled defaults.
+        weights_seg, weights_ef = resolve_weights(self._config)
+
+        if not weights_seg or not weights_ef:
+            self._show_missing_weights_dialog()
+            return
+
         self._run_btn.setEnabled(False)
         self._status_label.setText(tr("Running analysis…"))
         self._status_label.setVisible(True)
@@ -289,8 +296,8 @@ class EchoNetPanel(QWidget):
             case_id=self._case_id,
             frames=self._frames,
             fps=self._fps,
-            weights_seg=self._config.weights_seg,
-            weights_ef=self._config.weights_ef,
+            weights_seg=weights_seg,
+            weights_ef=weights_ef,
             parent=self,
         )
         self._worker.progress.connect(self._on_progress)
@@ -428,6 +435,46 @@ class EchoNetPanel(QWidget):
     # ------------------------------------------------------------------
     # Private — dialogs
     # ------------------------------------------------------------------
+
+    def _show_missing_weights_dialog(self) -> None:
+        """Warn the user that model weights could not be located."""
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Model Weights Not Found"))
+
+        layout = QVBoxLayout(dlg)
+
+        message = QLabel(
+            tr("EchoNet model weights could not be located.\n\n"
+               "The default weights were not found in the application folder, "
+               "and no custom weights have been configured.\n\n"
+               "Please go to Settings → EchoNet and provide the paths to your "
+               "segmentation and EF model weight files (.pt).")
+        )
+        message.setWordWrap(True)
+        layout.addWidget(message)
+
+        buttons = QDialogButtonBox()
+        settings_btn = buttons.addButton(
+            tr("Open Settings"), QDialogButtonBox.ButtonRole.AcceptRole
+        )
+        cancel_btn = buttons.addButton(
+            tr("Cancel"), QDialogButtonBox.ButtonRole.RejectRole
+        )
+        layout.addWidget(buttons)
+
+        settings_btn.clicked.connect(dlg.accept)
+        cancel_btn.clicked.connect(dlg.reject)
+
+        outcome = dlg.exec()
+        if outcome == QDialog.DialogCode.Accepted:
+            # Ask the main window to open the Settings dialog on the EchoNet tab.
+            # Walk up the widget tree to find MainWindow.
+            parent = self.parent()
+            while parent is not None:
+                if hasattr(parent, "open_settings"):
+                    parent.open_settings(tab="echonet")
+                    break
+                parent = parent.parent()
 
     def _show_non_a4c_dialog(self) -> None:
         """Show a warning dialog when a non-A4C view is detected.

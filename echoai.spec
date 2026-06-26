@@ -72,8 +72,7 @@ hidden_imports = [
     # pydicom
     'pydicom.encoders',
     'pydicom.data',
-    # pkg_resources used internally by some libs
-    'pkg_resources.py2_warn',
+    # pkg_resources — py2_warn was removed in modern setuptools, omit it
 ]
 
 # ---------------------------------------------------------------------------
@@ -88,6 +87,7 @@ a = Analysis(
         + reportlab_datas
         + pydicom_datas
         + pyqtgraph_datas
+        + [('weights', 'weights')]   # bundle default model weights
     ),
     hiddenimports=hidden_imports,
     hookspath=[],

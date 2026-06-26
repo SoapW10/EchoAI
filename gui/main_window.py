@@ -273,10 +273,19 @@ class MainWindow(QMainWindow):
 
     def _show_settings(self) -> None:
         """Open the settings dialog and propagate any saved changes live."""
+        self.open_settings()
+
+    def open_settings(self, tab: str = "") -> None:
+        """Open the settings dialog, optionally jumping to a named tab.
+
+        tab can be "general", "import", "review", "export", or "echonet".
+        """
         from gui.settings_dialog import SettingsDialog  # deferred to avoid cycles
 
         dlg = SettingsDialog(self)
         dlg.settings_saved.connect(self._on_settings_saved)
+        if tab:
+            dlg.set_tab(tab)
         dlg.exec()
 
     def _on_settings_saved(self, cfg) -> None:

@@ -209,27 +209,31 @@ class CaseViewerPanel(QWidget):
         view_toolbar = QHBoxLayout()
         view_toolbar.setSpacing(4)
 
+        from PyQt6.QtCore import QSize as _QSize
         from gui.icons import zoom_in_icon, zoom_out_icon, zoom_reset_icon
         zoom_in_btn = QPushButton()
-        zoom_in_btn.setIcon(zoom_in_icon(20))
-        zoom_in_btn.setFixedWidth(36)
-        zoom_in_btn.setFixedHeight(30)
+        zoom_in_btn.setIcon(zoom_in_icon(26))
+        zoom_in_btn.setIconSize(_QSize(26, 26))
+        zoom_in_btn.setFixedWidth(42)
+        zoom_in_btn.setFixedHeight(34)
         zoom_in_btn.setToolTip(tr("Zoom in (scroll wheel up also works)"))
         view_toolbar.addWidget(zoom_in_btn)
         self._zoom_in_btn = zoom_in_btn
 
         zoom_out_btn = QPushButton()
-        zoom_out_btn.setIcon(zoom_out_icon(20))
-        zoom_out_btn.setFixedWidth(36)
-        zoom_out_btn.setFixedHeight(30)
+        zoom_out_btn.setIcon(zoom_out_icon(26))
+        zoom_out_btn.setIconSize(_QSize(26, 26))
+        zoom_out_btn.setFixedWidth(42)
+        zoom_out_btn.setFixedHeight(34)
         zoom_out_btn.setToolTip(tr("Zoom out (scroll wheel down also works)"))
         view_toolbar.addWidget(zoom_out_btn)
         self._zoom_out_btn = zoom_out_btn
 
         reset_btn = QPushButton()
-        reset_btn.setIcon(zoom_reset_icon(20))
-        reset_btn.setFixedWidth(36)
-        reset_btn.setFixedHeight(30)
+        reset_btn.setIcon(zoom_reset_icon(26))
+        reset_btn.setIconSize(_QSize(26, 26))
+        reset_btn.setFixedWidth(42)
+        reset_btn.setFixedHeight(34)
         reset_btn.setToolTip(tr("Reset zoom and pan to fit view"))
         view_toolbar.addWidget(reset_btn)
         self._reset_btn = reset_btn
@@ -253,9 +257,10 @@ class CaseViewerPanel(QWidget):
 
         from gui.icons import screenshot_icon
         screenshot_btn = QPushButton()
-        screenshot_btn.setIcon(screenshot_icon(20))
-        screenshot_btn.setFixedWidth(36)
-        screenshot_btn.setFixedHeight(30)
+        screenshot_btn.setIcon(screenshot_icon(26))
+        screenshot_btn.setIconSize(_QSize(26, 26))
+        screenshot_btn.setFixedWidth(42)
+        screenshot_btn.setFixedHeight(34)
         screenshot_btn.setToolTip(tr("Save screenshot of the current video frame"))
         view_toolbar.addWidget(screenshot_btn)
         self._screenshot_btn = screenshot_btn
